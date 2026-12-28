@@ -1,43 +1,62 @@
 
+require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const path = require("path");
-require("dotenv").config();
 
-// Import Food Routes
+// Import database connection
+const connectDB = require("./config/db");
+
+// Import project routes
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
 const foodRoutes = require("./routes/foodRoutes");
 
 // Create Express application
 const app = express();
 
-// Enable CORS and JSON request data
-app.use(cors());
+// Enable CORS
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
+
+// Allow JSON data in requests
 app.use(express.json());
 
 // Serve uploaded food images
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Connect Food Module Routes
-app.use("/api/food", foodRoutes);
-
-// Backend home route
+// Main route
 app.get("/", (req, res) => {
-    res.send("Food Rescue Backend is Running!");
+    res.send("Food Rescue Backend is Running");
 });
 
-// Connect MongoDB and start backend server
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => {
-        console.log("MongoDB Connected Successfully");
+// Authentication routes
+app.use("/api/auth", authRoutes);
 
-        // Start server on port 5000
+// User routes
+app.use("/api/users", userRoutes);
+
+// Food donation routes
+app.use("/api/food", foodRoutes);
+
+// Start server after database connection
+const startServer = async () => {
+    try {
+        await connectDB();
+
         const PORT = process.env.PORT || 5000;
 
-        app.listen(PORT, "127.0.0.1", () => {
+        app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });
-    })
-    .catch((error) => {
-        console.log("MongoDB Connection Error:", error);
-    });
+
+    } catch (error) {
+        console.log("Server Error:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
