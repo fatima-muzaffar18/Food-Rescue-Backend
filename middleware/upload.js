@@ -1,42 +1,53 @@
 
 const multer = require("multer");
 const path = require("path");
-// Configure storage location and image filename
+const fs = require("fs");
+
+// Upload folder path
+const uploadPath = path.join(__dirname, "../uploads");
+
+// Create uploads folder if it does not exist
+if (!fs.existsSync(uploadPath)) {
+  fs.mkdirSync(uploadPath, { recursive: true });
+}
+
+// Storage configuration
 const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadPath);
+  },
 
-    // Set the folder where uploaded images will be saved
-    destination: (req, file, cb) => {
-        cb(null, path.join(__dirname, "../uploads"));
-    },
+  filename: (req, file, cb) => {
+    const uniqueName =
+      Date.now() + "-" + file.originalname.replace(/\s+/g, "-");
 
-    // Generate a unique filename for each uploaded image
-    filename: (req, file, cb) => {
-        const uniqueName = Date.now() + "-" + file.originalname;
-        cb(null, uniqueName);
-    }
+    cb(null, uniqueName);
+  }
 });
 
 // Allow only image files
 const fileFilter = (req, file, cb) => {
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/jpg",
+    "image/webp"
+  ];
 
-    // Check whether the uploaded file is an image
-    if (file.mimetype.startsWith("image/")) {
-        cb(null, true);
-    } else {
-        cb(new Error("Only image files are allowed!"), false);
-    }
+  if (allowedTypes.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error("Only JPG, PNG and WEBP images are allowed!"), false);
+  }
 };
 
-// Configure Multer upload settings
+// Multer configuration
 const upload = multer({
-    storage: storage,
-    fileFilter: fileFilter,
-
-    // Set maximum image size to 5 MB
-    limits: {
-        fileSize: 5 * 1024 * 1024
-    }
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024
+  }
 });
 
-// Export upload middleware for use in routes
 module.exports = upload;

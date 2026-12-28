@@ -6,57 +6,71 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const path = require("path");
 
-// Import database connection
+// Database connection
 const connectDB = require("./config/db");
 
-// Import project routes
+// Fatima's project routes
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const foodRoutes = require("./routes/foodRoutes");
 
-// Create Express application
+// Your Food Request route
+const foodRequestRoutes = require("./routes/foodRequestRoutes");
+
 const app = express();
 
-// Enable CORS
-app.use(cors({
+// Middleware
+app.use(
+  cors({
     origin: "http://localhost:5173"
-}));
+  })
+);
 
-// Allow JSON data in requests
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Serve uploaded food images
+// Uploaded images
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Main route
+// Home route
 app.get("/", (req, res) => {
-    res.send("Food Rescue Backend is Running");
+  res.send("Food Rescue Backend is Running");
 });
 
-// Authentication routes
+// Health check
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Food Rescue API is working!",
+    database:
+      mongoose.connection.readyState === 1
+        ? "Connected"
+        : "Disconnected"
+  });
+});
+
+// Fatima's APIs
 app.use("/api/auth", authRoutes);
-
-// User routes
 app.use("/api/users", userRoutes);
-
-// Food donation routes
 app.use("/api/food", foodRoutes);
+
+// Your Food Request APIs
+app.use("/api/food-requests", foodRequestRoutes);
 
 // Start server after database connection
 const startServer = async () => {
-    try {
-        await connectDB();
+  try {
+    await connectDB();
 
-        const PORT = process.env.PORT || 5000;
+    const PORT = process.env.PORT || 5000;
 
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
-
-    } catch (error) {
-        console.log("Server Error:", error.message);
-        process.exit(1);
-    }
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.log("Server Error:", error.message);
+    process.exit(1);
+  }
 };
 
 startServer();
