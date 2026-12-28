@@ -10,7 +10,7 @@ const path = require("path");
 const connectDB = require("./config/db");
 
 // Fatima's project routes
-const authRoutes = require("./routes/authRoutes");
+const authRoutes = require("./routes/authroutes");
 const userRoutes = require("./routes/userRoutes");
 const foodRoutes = require("./routes/foodRoutes");
 
